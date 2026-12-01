@@ -1,0 +1,11 @@
+Invoice_ID,Client_Name,Contact_Name,Email,Issue_Date,Due_Date,Amount,Currency,Status,Days_Overdue,Aging_Bucket,Escalation_Stage,Reminder_Count,Last_Reminder_Date,Payment_Link,Draft_Subject
+INV-2026-101,VerveOps,Elena Rostova,elena@verveops.io,2026-10-10,2026-10-25,8500,USD,Overdue,37,30+ Days,Final Notice,3,2026-11-26,https://pay.shipflow.example/inv-101,[Final Notice] Invoice INV-2026-101 (USD 8500) - 37d Overdue
+INV-2026-102,Northstar Logistics,Marcus Vance,mvance@northstarlogistics.com,2026-10-28,2026-11-12,12000,USD,Overdue,19,15-30 Days,Escalation Notice,2,2026-11-27,https://pay.shipflow.example/inv-102,[Escalation Notice] Invoice INV-2026-102 (USD 12000) - 19d Overdue
+INV-2026-103,Lumen Health,Priya Nair,priya@lumenhealth.co,2026-11-05,2026-11-20,6500,USD,Overdue,11,8-14 Days,Firm Reminder,1,2026-11-25,https://pay.shipflow.example/inv-103,[Firm Reminder] Invoice INV-2026-103 (USD 6500) - 11d Overdue
+INV-2026-104,Kinetix Biotech,Hannah Kim,hannah@kinetixbiotech.com,2026-10-15,2026-10-30,15000,USD,Paid,0,Current,None,0,,https://pay.shipflow.example/inv-104,
+INV-2026-105,Apex Roofing Pros,Daniel Brooks,dbrooks@apexroofingpros.com,2026-11-12,2026-11-27,3200,USD,Overdue,4,1-7 Days,Friendly Nudge,1,2026-11-28,https://pay.shipflow.example/inv-105,[Friendly Nudge] Invoice INV-2026-105 (USD 3200) - 4d Overdue
+INV-2026-106,Nordic Studio,Sofia Lindqvist,sofia@nordicstudio.design,2026-11-01,2026-11-15,4800,USD,Paid,0,Current,None,1,2026-11-18,https://pay.shipflow.example/inv-106,
+INV-2026-107,CloudPeak Systems,Jason Mercer,jmercer@cloudpeak.io,2026-11-22,2026-12-07,7400,USD,Pending,0,Current,None,0,,https://pay.shipflow.example/inv-107,
+INV-2026-108,Atlas Freight,Nadia Mansour,nmansour@atlasfreight.co,2026-11-04,2026-11-19,5600,USD,Disputed,12,8-14 Days,Paused (Disputed),1,2026-11-22,https://pay.shipflow.example/inv-108,
+INV-2026-109,Brightline Media,Owen Carter,owen@brightlinemedia.tv,2026-10-20,2026-11-04,2900,USD,Paid,0,Current,None,0,,https://pay.shipflow.example/inv-109,
+INV-2026-110,Horizon Labs,Clara Chen,clara@horizonlabs.ai,2026-11-25,2026-12-10,9200,USD,Pending,0,Current,None,0,,https://pay.shipflow.example/inv-110,

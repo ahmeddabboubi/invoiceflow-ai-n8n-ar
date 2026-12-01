@@ -1,0 +1,160 @@
+{
+  "name": "InvoiceFlow AI Lite \u2014 Free Overdue Invoice Reminder",
+  "nodes": [
+    {
+      "id": "lite-sticky-1",
+      "name": "Lite Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ],
+      "parameters": {
+        "content": "## InvoiceFlow AI Lite (Free Starter)\n1. Connect Google Sheets & OpenAI credentials.\n2. Reads `Invoices_Ledger`, filters overdue unpaid invoices (`Days_Overdue >= 1`), and drafts polite reminders with GPT-4o-mini.\n\n**Upgrade to Pro** for 4-stage escalation, Gmail auto-drafts, Ledger sync, Error Handler & LUXE Cashflow Dashboard: https://shipflow.gumroad.com/l/invoiceflow-pro/LAUNCH25",
+        "height": 200,
+        "width": 520,
+        "color": 4
+      }
+    },
+    {
+      "id": "lite-schedule",
+      "name": "Daily Schedule (9 AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        340
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lite-sheets-read",
+      "name": "Read Invoices Ledger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        420,
+        340
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Invoices_Ledger"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "lite-filter-code",
+      "name": "Filter Overdue Invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        340
+      ],
+      "parameters": {
+        "jsCode": "const today = new Date();\nconst results = [];\n\nfor (const item of $input.all()) {\n  const row = item.json;\n  const status = String(row.Status || '').trim().toLowerCase();\n  if (['paid', 'disputed', 'paused', 'cancelled'].includes(status)) {\n    continue;\n  }\n\n  const dueStr = String(row.Due_Date || '').trim();\n  if (!dueStr) continue;\n\n  const dueDate = new Date(dueStr + 'T00:00:00Z');\n  if (Number.isNaN(dueDate.getTime())) continue;\n\n  const diffDays = Math.floor((today.getTime() - dueDate.getTime()) / 86400000);\n  if (diffDays >= 1) {\n    results.push({\n      json: {\n        Invoice_ID: row.Invoice_ID || '',\n        Client_Name: row.Client_Name || '',\n        Contact_Name: row.Contact_Name || 'there',\n        Email: row.Email || '',\n        Due_Date: dueStr,\n        Amount: Number(row.Amount || 0),\n        Currency: row.Currency || 'USD',\n        Days_Overdue: diffDays,\n        Payment_Link: row.Payment_Link || 'https://example.com/pay',\n      }\n    });\n  }\n}\n\nreturn results;"
+      }
+    },
+    {
+      "id": "lite-openai",
+      "name": "Draft Polite Reminder (GPT-4o-mini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.3, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: 'You are a polite B2B accounts receivable assistant. Return JSON with keys \"subject\" and \"body\".' }, { role: 'user', content: `Draft a polite overdue invoice reminder for ${$json.Contact_Name} at ${$json.Client_Name}. Invoice: ${$json.Invoice_ID}, Amount: ${$json.Currency} ${$json.Amount}, Due Date: ${$json.Due_Date} (${$json.Days_Overdue} days overdue). Payment link: ${$json.Payment_Link}` }] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "lite-format-code",
+      "name": "Format Reminder Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        340
+      ],
+      "parameters": {
+        "jsCode": "const input = $input.first()?.json || {};\nconst raw = input.choices?.[0]?.message?.content || '{}';\nlet parsed = {};\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  parsed = {\n    subject: `Friendly reminder: Invoice ${input.Invoice_ID || ''} past due`,\n    body: `Hi ${input.Contact_Name || 'there'},\\n\\nJust a quick reminder that invoice ${input.Invoice_ID || ''} for ${input.Currency || 'USD'} ${input.Amount || ''} was due on ${input.Due_Date || ''}.\\n\\nYou can complete payment here: ${input.Payment_Link || ''}\\n\\nBest regards`\n  };\n}\nreturn [{\n  json: {\n    Invoice_ID: input.Invoice_ID || '',\n    Client_Name: input.Client_Name || '',\n    Email: input.Email || '',\n    Days_Overdue: input.Days_Overdue || 0,\n    Draft_Subject: parsed.subject || 'Invoice Payment Reminder',\n    Draft_Body: parsed.body || ''\n  }\n}];"
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule (9 AM)": {
+      "main": [
+        [
+          {
+            "node": "Read Invoices Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Invoices Ledger": {
+      "main": [
+        [
+          {
+            "node": "Filter Overdue Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Overdue Invoices": {
+      "main": [
+        [
+          {
+            "node": "Draft Polite Reminder (GPT-4o-mini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Polite Reminder (GPT-4o-mini)": {
+      "main": [
+        [
+          {
+            "node": "Format Reminder Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
